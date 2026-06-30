@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Feed</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <% if (currentUser) { %>
+                <span>Welcome, <strong><%= currentUser.name %></strong> (<%= currentUser.user_id %>)</span>
+                <a href="/logout">Sign Out</a>
+            <% } else { %>
+                <div>
+                    <a href="/signin">Sign In</a> | <a href="/signup">Sign Up</a>
+                </div>
+            <% } %>
+        </header>
+
+        <h1>Blog Feed</h1>
+        <hr style="margin-bottom: 30px; border: 0; border-top: 1px solid #dee2e6;">
+
+        <% if (currentUser) { %>
+            <div class="blog-card" style="border-left: 4px solid #007bff;">
+                <h2>Create a New Post</h2>
+                <form action="/posts" method="POST">
+                    <div class="form-group">
+                        <label>Title:</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Body:</label>
+                        <textarea name="body" rows="4" required></textarea>
+                    </div>
+                    <button type="submit">Publish Post</button>
+                </form>
+            </div>
+        <% } %>
+
+        <% blogs.forEach(blog => { %>
+            <div class="blog-card">
+                <h2><%= blog.title %></h2>
+                <div class="blog-meta">
+                    By: <strong><%= blog.creator_name %></strong> on <%= new Date(blog.date_created).toLocaleDateString() %>
+                </div>
+                <p><%= blog.body %></p>
+
+                <% if (currentUser && currentUser.user_id === blog.creator_user_id) { %>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button onclick="document.getElementById('edit-form-<%= blog.blog_id %>').style.display='block'">Edit</button>
+                        
+                        <form action="/posts/delete/<%= blog.blog_id %>" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>
+                    </div>
+
+                    <div id="edit-form-<%= blog.blog_id %>" style="display:none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                        <h3>Modify Post</h3>
+                        <form action="/posts/edit/<%= blog.blog_id %>" method="POST">
+                            <div class="form-group">
+                                <label>Title:</label>
+                                <input type="text" name="title" value="<%= blog.title %>" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Body:</label>
+                                <textarea name="body" rows="4" required><%= blog.body %></textarea>
+                            </div>
+                            <button type="submit">Save Changes</button>
+                            <button type="button" style="background:#6c757d;" onclick="document.getElementById('edit-form-<%= blog.blog_id %>').style.display='none'">Cancel</button>
+                        </form>
+                    </div>
+                <% } %>
+            </div>
+        <% }) %>
+    </div>
+
+</body>
+</html>
