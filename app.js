@@ -3,6 +3,35 @@ const pool = require('./db'); // Connects to the PostgreSQL Pool
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Automatically build tables when they don't exist in the cloud DB
+async function initDb() {
+    try {
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS users (
+                user_id VARCHAR(255) PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                password VARCHAR(255) NOT NULL
+            );
+        `);
+        
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS blogs (
+                blog_id SERIAL PRIMARY KEY,
+                creator_name VARCHAR(255) NOT NULL,
+                creator_user_id VARCHAR(255) NOT NULL,
+                title VARCHAR(255) NOT NULL,
+                body TEXT NOT NULL,
+                date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (creator_user_id) REFERENCES users(user_id)
+            );
+        `);
+        console.log("Database tables verified/created successfully.");
+    } catch (err) {
+        console.error("Error initializing database tables:", err.message);
+    }
+}
+initDb();
+
 let currentUser = null; // Tracks the currently signed in user
 
 app.set('view engine', 'ejs');
